@@ -19,8 +19,6 @@ source "${LIB_DIR}/common.sh"
 source "${LIB_DIR}/lein.sh"
 # shellcheck source=lib/metrics.sh
 source "${LIB_DIR}/metrics.sh"
-# shellcheck source=lib/output.sh
-source "${LIB_DIR}/output.sh"
 
 export_env "${ENV_DIR}" "." "JAVA_OPTS"
 
@@ -49,22 +47,22 @@ rm -rf "${CACHE_DIR}/clojure-bp-apt"
 
 # Run clojure install script (clojure / clj may be needed from leiningen for newer cli tools)
 CLOJURE_CLI_VERSION="${CLOJURE_CLI_VERSION:-1.10.0.411}"
-output::step "Installing Clojure ${CLOJURE_CLI_VERSION} CLI tools"
+echo "-----> Installing Clojure ${CLOJURE_CLI_VERSION} CLI tools"
 CLOJURE_INSTALL_NAME="linux-install-${CLOJURE_CLI_VERSION}.sh"
 CLOJURE_INSTALL_URL="https://download.clojure.org/install/${CLOJURE_INSTALL_NAME}"
 curl --retry 3 --retry-connrefused --connect-timeout 5 -sSfL --max-time 60 -o "/tmp/${CLOJURE_INSTALL_NAME}" "${CLOJURE_INSTALL_URL}"
 chmod +x "/tmp/${CLOJURE_INSTALL_NAME}"
 mkdir -p "${BUILD_DIR}/.heroku/clj"
-"/tmp/${CLOJURE_INSTALL_NAME}" --prefix "${BUILD_DIR}/.heroku/clj" 2>/dev/null | output::indent
+"/tmp/${CLOJURE_INSTALL_NAME}" --prefix "${BUILD_DIR}/.heroku/clj" 2>/dev/null | sed -u 's/^/       /'
 chmod +x "${BUILD_DIR}/.heroku/clj/bin/"*
 export PATH="${BUILD_DIR}/.heroku/clj/bin:${PATH}"
 
 # Check for vendored lein script
 if [[ -x "${BUILD_DIR}/bin/lein" ]]; then
-	output::step "Using vendored Leiningen at bin/lein"
+	echo "-----> Using vendored Leiningen at bin/lein"
 	LEIN_BIN_PATH="${BUILD_DIR}/bin/lein"
 	calculate_lein_build_task "${BUILD_DIR}"
-	"${LEIN_BIN_PATH}" version 2>/dev/null | output::indent
+	"${LEIN_BIN_PATH}" version 2>/dev/null | sed -u 's/^/       /'
 else
 	# Determine Leiningen version
 	if is_lein_2 "${BUILD_DIR}"; then
@@ -79,10 +77,8 @@ else
 			export LEIN_NO_DEV=y
 		fi
 		export RLWRAP=yes
-		output::warning <<-EOF
-			WARNING: No :min-lein-version found in project.clj; using ${LEIN_VERSION}.
-			You probably don't want this!
-		EOF
+		warning "No :min-lein-version found in project.clj; using ${LEIN_VERSION}.
+  You probably don't want this!"
 	fi
 
 	# install leiningen jar
@@ -98,12 +94,12 @@ else
 	fi
 
 	if [[ ! -r "${LEIN_JAR_CACHE_PATH}" ]]; then
-		output::step "Installing Leiningen"
+		echo "-----> Installing Leiningen"
 		echo "       Downloading: leiningen-${LEIN_VERSION}-standalone.jar"
 		mkdir -p "$(dirname "${LEIN_JAR_CACHE_PATH}")"
 		curl --fail --retry 3 --retry-connrefused --connect-timeout 5 --silent --show-error --max-time 120 -L -o "${LEIN_JAR_CACHE_PATH}" "${LEIN_JAR_URL}"
 	else
-		output::step "Using cached Leiningen ${LEIN_VERSION}"
+		echo "-----> Using cached Leiningen ${LEIN_VERSION}"
 	fi
 
 	if [[ "${LEIN_VERSION}" = "1.7.1" ]]; then
@@ -143,7 +139,7 @@ for DIR in "${CACHED_DIRS[@]}"; do
 	fi
 done
 
-output::step "Building with Leiningen"
+echo "-----> Building with Leiningen"
 
 # extract environment
 if [[ -d "${ENV_DIR}" ]]; then
@@ -183,10 +179,8 @@ cd "${BUILD_DIR}"
 if ! PATH="$(dirname "${LEIN_BIN_PATH}"):${PATH}" JVM_OPTS="-Xmx600m" \
 HTTP_CLIENT="curl --location --connect-timeout 3 --max-time 60 --retry 5 --retry-connrefused --no-progress-meter --fail -o" \
 LEIN_JVM_OPTS="-Xmx400m -Duser.home=${BUILD_DIR}" \
-	${BUILD_COMMAND} 2>&1 | output::indent; then
-	output::error <<-EOF
-		Failed to build.
-	EOF
+	${BUILD_COMMAND} 2>&1 | sed -u 's/^/       /'; then
+	echo " !     Failed to build."
 	exit 1
 fi
 
