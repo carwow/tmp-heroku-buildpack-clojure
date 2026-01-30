@@ -1,4 +1,4 @@
-#!/usr/bin/env -S clojure -M
+#!/usr/bin/env clojure
 
 ;; This script extracts properties from project.clj files.
 ;;
