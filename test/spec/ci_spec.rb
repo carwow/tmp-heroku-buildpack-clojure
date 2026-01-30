@@ -18,7 +18,9 @@ RSpec.describe 'Clojure buildpack' do
                  Removing download
                  Use clj -h for help.
           -----> Reading Leiningen project properties
-          -----> Installing Leiningen 2.9.1
+          -----> Installing Leiningen
+                 Downloading: leiningen-2.9.1-standalone.jar
+                 Writing: lein script
           -----> Building with Leiningen
                  Running: lein deps
                  Downloading Leiningen to /app/.lein/self-installs/leiningen-2.9.1-standalone.jar now...
@@ -155,7 +157,8 @@ RSpec.describe 'Clojure buildpack' do
                  Removing download
                  Use clj -h for help.
           -----> Reading Leiningen project properties
-          -----> Installing Leiningen 2.9.1
+          -----> Using cached Leiningen 2.9.1
+                 Writing: lein script
           -----> Building with Leiningen
                  Running: lein deps
                  Downloading Leiningen to /app/.lein/self-installs/leiningen-2.9.1-standalone.jar now...
