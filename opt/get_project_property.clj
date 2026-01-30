@@ -14,16 +14,15 @@
 
 (when (< (count *command-line-args*) 2)
   (binding [*out* *err*]
-    (println "Usage: get_project_property.clj <project.clj> <property-name> [<nested-key>...]"))
+    (println "Usage: get_project_property.clj <project.clj> <property-name>"))
   (System/exit 1))
 
-(defn get-project-property [file-path & property-path]
+(defn get-project-property [file-path property-name]
   (let [project-data (read-string (slurp file-path))
-        properties (apply hash-map (drop 3 project-data))
-        key-path (map keyword property-path)]
-    (get-in properties key-path)))
+        properties (apply hash-map (drop 3 project-data))]
+    (get properties (keyword property-name))))
 
 (let [file-path (first *command-line-args*)
-      property-path (rest *command-line-args*)
-      property-value (apply get-project-property file-path property-path)]
+      property-name (second *command-line-args*)
+      property-value (get-project-property file-path property-name)]
   (println (or property-value "")))
