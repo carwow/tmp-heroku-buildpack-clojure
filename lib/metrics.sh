@@ -83,14 +83,14 @@ function metrics::set_string() {
 #
 # Usage:
 # ```
-# start_time=$(util::nowms)
+# start_time=$(nowms)
 # # ... some operation ...
 # metrics::set_duration "compile_duration" "${start_time}"
 # ```
 function metrics::set_duration() {
 	local key="${1}"
 	local start="${2}"
-	local end="${3:-$(util::nowms)}"
+	local end="${3:-$(nowms)}"
 	local time
 	time="$(echo "${start}" "${end}" | awk '{ printf "%.3f", ($2 - $1)/1000 }')"
 	metrics::set_raw "${key}" "${time}"
